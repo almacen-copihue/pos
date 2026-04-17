@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Copihue Venta">
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest-venta.json">
     <link rel="icon" href="iconos-pwa/android/android-launchericon-48-48.png">
     <link rel="apple-touch-icon" id="apple-touch-icon-tag" href="logo-copihue.png">
 
@@ -1637,8 +1637,6 @@ function badgeStock(stock) {
 }
 
 // ========== CONFIG ==========
-// Las fotos viven en el repo del catálogo
-const FOTOS_BASE_URL = 'https://almacen-copihue.vercel.app';
 const API_URL = 'https://script.google.com/macros/s/AKfycbxhKFk2WAi-KRY5xGBsI6_6Pvp3jDjt8mSRXvy7I1WehNmBpJamqK9G9Q1ZJSCSgAdfDA/exec';
 
 // Timeout unificado para todas las llamadas a Apps Script
@@ -2061,7 +2059,7 @@ async function cargarProductos() {
                 name: String(p.name).trim(),
                 price: parseInt(p.price) || 0,
                 stock: parseInt(p.stock) || 0,
-                image: `${FOTOS_BASE_URL}/imagenes-productos/${simplificarNombre(String(p.name).trim())}.jpg`,
+                image: `imagenes-productos/${simplificarNombre(String(p.name).trim())}.jpg`,
                 category: String(p.category || 'ALMACEN').trim().toUpperCase(),
                 rotacion: parseInt(p.rotacion) || 3,
                 vencimiento: p.vencimiento || '',
@@ -2841,7 +2839,7 @@ function _renderVentaCompleta(ligero) {
     const esDesktopPanel = window.innerWidth >= 768;
 
     contenedor.innerHTML = ventaActual.map(item => {
-        const imgSrc = `${FOTOS_BASE_URL}/imagenes-productos/${simplificarNombre(item.name)}.jpg`;
+        const imgSrc = `imagenes-productos/${simplificarNombre(item.name)}.jpg`;
 
         // ── Calcular precios y ahorro ──────────────────────────────
         const tieneOferta  = item.precioModificado && item.precioOriginal > 0;
@@ -3047,7 +3045,7 @@ function _buildDetalleModalHTML() {
                      data-idx="${idx}"
                      onclick="_modalQty(${idx},1)"
                      style="display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;user-select:none;">
-            ${esDesktop ? `<img src="${FOTOS_BASE_URL}/imagenes-productos/${simplificarNombre(item.name)}.jpg"
+            ${esDesktop ? `<img src="imagenes-productos/${simplificarNombre(item.name)}.jpg"
                  onerror="this.style.display='none'"
                  style="width:34px;height:34px;border-radius:6px;object-fit:cover;background:#e8f5e9;flex-shrink:0;">` : ''}
             <div style="flex:1;min-width:0;">
@@ -3321,18 +3319,13 @@ function cerrarModalConfirm(e) {
 }
 
 function abrirWABusiness(texto, telefono) {
-    // Intent directo a WhatsApp Business — con o sin número de destino
+    // wa.me es el método más confiable en todos los dispositivos —
+    // el intent Android causaba que se ignorara el número de destino
     const encoded = encodeURIComponent(texto);
-    if (/android/i.test(navigator.userAgent)) {
-        const phoneParam = telefono ? '?phone=' + telefono + '&text=' : '?text=';
-        const fallbackUrl = encodeURIComponent('https://wa.me/' + (telefono || '') + phoneParam.replace('?','') + encoded);
-        window.location.href = 'intent://send' + (telefono ? '?phone=' + telefono + '&text=' : '?text=') + encoded +
-            '#Intent;package=com.whatsapp.w4b;scheme=whatsapp;end;' +
-            'S.browser_fallback_url=' + fallbackUrl;
-    } else {
-        const url = telefono ? 'https://wa.me/' + telefono + '?text=' + encoded : 'https://wa.me/?text=' + encoded;
-        window.open(url, '_blank');
-    }
+    const url = telefono
+        ? 'https://wa.me/' + telefono + '?text=' + encoded
+        : 'https://wa.me/?text=' + encoded;
+    window.open(url, '_blank');
 }
 
 function enviarTicketWA() {
@@ -3838,7 +3831,7 @@ async function guardarNuevoProducto() {
                 category: categoria,
                 proveedor: proveedor,
                 vencimiento: vencimiento,
-                image: `${FOTOS_BASE_URL}/imagenes-productos/${simplificarNombre(nombre)}.jpg`
+                image: `imagenes-productos/${simplificarNombre(nombre)}.jpg`
             });
 
             cerrarNuevoProducto();
@@ -4279,7 +4272,7 @@ function buscarProductoIngreso() {
             .replace(/[áàä]/g,'a').replace(/[éèë]/g,'e').replace(/[íìï]/g,'i')
             .replace(/[óòö]/g,'o').replace(/[úùü]/g,'u').replace(/ñ/g,'n')
             .replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').trim();
-        const fotoUrl = `${FOTOS_BASE_URL}/imagenes-productos/${fotoSlug}.jpg`;
+        const fotoUrl = `imagenes-productos/${fotoSlug}.jpg`;
         return `
         <div onclick="seleccionarProductoIngreso(${p.id})"
              style="padding:8px 12px;cursor:pointer;border-bottom:1px solid #f0f0f0;
@@ -4317,7 +4310,7 @@ function seleccionarProductoIngreso(id) {
         .replace(/[áàä]/g,'a').replace(/[éèë]/g,'e').replace(/[íìï]/g,'i')
         .replace(/[óòö]/g,'o').replace(/[úùü]/g,'u').replace(/ñ/g,'n')
         .replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').trim();
-    const fotoUrlSel = `${FOTOS_BASE_URL}/imagenes-productos/${fotoSlugSel}.jpg`;
+    const fotoUrlSel = `imagenes-productos/${fotoSlugSel}.jpg`;
     infoDiv.style.display = 'block';
     infoDiv.style.background = sinStockSel ? '#fff5f5' : '#e8f5e9';
     infoDiv.style.borderLeftColor = sinStockSel ? '#e53935' : '#4caf50';
@@ -5579,7 +5572,7 @@ function badgeVencimiento(producto) {
 // ========== SERVICE WORKER ==========
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
+        navigator.serviceWorker.register('/sw-venta.js')
             .then(reg => console.log('✅ SW Venta registrado:', reg.scope))
             .catch(err => console.warn('⚠️ SW Venta error:', err));
     });
@@ -7665,7 +7658,7 @@ function buscarProductoFotos() {
     div.innerHTML = matches.map(function(p) {
         var slug = simplificarNombre(p.name);
         return '<div class="ajuste-resultado-item" onclick="_seleccionarProductoFoto('+p.id+')" style="padding:10px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;">'
-            +'<img src="'+FOTOS_BASE_URL+'/imagenes-productos/'+slug+'.jpg" onerror="this.style.display=\'none\'" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:#e8f5e9;flex-shrink:0;">'
+            +'<img src="imagenes-productos/'+slug+'.jpg" onerror="this.style.display=\'none\'" style="width:40px;height:40px;border-radius:8px;object-fit:cover;background:#e8f5e9;flex-shrink:0;">'
             +'<div><div style="font-weight:600;font-size:0.9rem;color:#222;">'+p.name+'</div>'
             +'<div style="font-size:0.75rem;color:#888;font-family:monospace;">'+slug+'.jpg</div></div></div>';
     }).join('');
@@ -7679,7 +7672,7 @@ function _seleccionarProductoFoto(id) {
     ['fotosResultados','fotosGrid','fotosPreviewWrap','fotosStatus','ghStatus','fotosGHConfig'].forEach(function(id){ document.getElementById(id).style.display='none'; });
     document.getElementById('fotosQ').value = p.name;
     var slug = simplificarNombre(p.name);
-    document.getElementById('fotosActualImg').src = FOTOS_BASE_URL+'/imagenes-productos/'+slug+'.jpg';
+    document.getElementById('fotosActualImg').src = 'imagenes-productos/'+slug+'.jpg';
     document.getElementById('fotosActualImg').style.display = 'block';
     document.getElementById('fotosNombreProd').textContent = p.name;
     document.getElementById('fotosFilenameProd').textContent = slug+'.jpg';
@@ -7927,7 +7920,7 @@ async function publicarEnGitHub(){
             var res=await put.json(), commitUrl=(res.commit&&res.commit.html_url)?res.commit.html_url:'#';
             _setGHStatus('✅ <strong>'+fname+'</strong> publicado en GitHub.<br><span style="font-size:0.75rem;font-weight:400;">Vercel redeploya en ~1 min. <a href="'+commitUrl+'" target="_blank" style="color:#1565c0;">Ver commit ↗</a></span>','ok');
             mostrarToast('✅ Foto publicada: '+fname,'verde');
-            document.getElementById('fotosActualImg').src=FOTOS_BASE_URL+'/imagenes-productos/'+fname+'?t='+Date.now();
+            document.getElementById('fotosActualImg').src='imagenes-productos/'+fname+'?t='+Date.now();
         } else {
             var err=await put.json();
             if(put.status===401) _setGHStatus('❌ Token inválido. <button onclick="_mostrarConfigGH()" style="background:none;border:none;color:#c62828;font-weight:700;cursor:pointer;text-decoration:underline;">Actualizar ↗</button>','error');
